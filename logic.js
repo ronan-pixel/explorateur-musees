@@ -71,3 +71,5 @@ export function resultSummary(shownCount, totalCount) {
   // Plusieurs musées : le pluriel
   return `${shownCount} musées sur ${totalCount}`;
 }
+
+// us-4: cherche l'API
