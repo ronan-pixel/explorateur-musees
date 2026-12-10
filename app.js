@@ -2,7 +2,10 @@
 // The two import lines are already written: they bring the data and the functions of logic.js
 // (modules are explained in week 10). Open the page with Live Preview, never with a double click.
 import { MUSEUMS } from './data/musees-bretagne.js';
-import { museumLabel, searchMuseums, findMuseum, countByDepartment} from './logic.js';
+import { museumLabel } from './logic.js';
+import { searchMuseums } from './logic.js'
+console.log(searchMuseums)
+import { resultSummary } from './logic.js'
 
 
 // US-1 — la liste (live coding du jeudi) :
@@ -12,76 +15,82 @@ import { museumLabel, searchMuseums, findMuseum, countByDepartment} from './logi
 //          avec textContent, puis ajoutez-le à la liste (append).
 
 
+
+
+//QuerySelector sur tout les éléments du HTML
+
+
+
+
 const summary = document.querySelector('#resume');
+console.log(summary)
 const list = document.querySelector('#liste');
 const form = document.querySelector('#recherche');
-const searchInput = document.querySelector('#champ-recherche');
-const detail = document.querySelector('#detail');
+const field = document.querySelector('#champ-recherche')
+const error = document.querySelector('#erreur-recherche')
 
-function showMuseums(museums) {
-  list.replaceChildren();
-  detail.replaceChildren();
-  summary.textContent = `${museums.length} ${museums.length === 1 ? 'musée' : 'musées'}`;
 
-  if (museums.length === 0) {
-    summary.textContent = '0 musée — Aucun musée ne correspond à la recherche.';
-    return;
-  }
 
-  for (const museum of museums) {
+
+//Ajout d'un écouteur d'évenement : Si on clique sur le boutton
+
+
+// 1- On écris dans la barre de recherche
+// Dans la fonction de searchMuseums compare les caractères avec ce que l'on tape et renvoie la liste complète si vide sinon ce qui correspond à la recherche
+// 2 - On séléction la barre de recherche avec field = document.querySelector
+// 3 - comprarer la recherche avec la function 
+
+function showLIst(MUSEUMS) {
+        //Un timeout pour vider avant la liste
+setTimeout(() => {
+
+
+    const entree = searchMuseums(MUSEUMS, field.value);
+
+
+    //Au bout de 0 secondes la le nombre de recherches ainsi que la liste apparaissent
+     summary.textContent = resultSummary(entree.length, MUSEUMS.length);
+
+
+    //Une boucle qui lis tout les objets
+for(const museum of entree){
+    //Création d'une liste
     const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = museumLabel(museum);
-    button.addEventListener('click', () => showDetail(museum.Identifiant));
-    item.append(button);
+    //Son texte est la logique : museumLabel
+    item.textContent = museumLabel(museum);
+    //Ajouter à la liste
     list.append(item);
-  }
+}
+//Le timeout ci-dessous de 0 correspond à 0 secondes
+}, 0);
+//Fait en priorité, remet vide la liste n'étant pas dans le timeout est fait instantanément
+    list.textContent = "";
 }
 
-function showDetail(id) {
-  const museum = findMuseum(MUSEUMS, id);
-  detail.replaceChildren();
-  if (!museum) return;
 
-  const title = document.createElement('h2');
-  title.textContent = museum.Nom_officiel;
-  detail.append(title);
-
-  const information = [
-    ['Ville', museum.Ville],
-    ['Département', museum.Departement],
-    ['Adresse', museum.Adresse],
-    ['Téléphone', museum.Telephone],
-    ['Domaine thématique', museum.Domaine_thematique],
-  ];
-
-  for (const [label, value] of information) {
-    const paragraph = document.createElement('p');
-    paragraph.textContent = `${label} : ${value || 'Non renseigné'}`;
-    detail.append(paragraph);
-  }
-}
-
-function updateSearch() {
-  showMuseums(searchMuseums(MUSEUMS, searchInput.value));
-}
-
+// form avec un écouteur d'evenement et écoute submit puis déclare event pur la ligne suivante
 form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  updateSearch();
-});
-searchInput.addEventListener('input', updateSearch);
 
-showMuseums(MUSEUMS);{
-    // T2 : le bouton qui efface la recherche
-const clearButton = document.querySelector(`#effacer`);
-// Au clic : on vide le champ et on affiche tout
-clearButton.addEventListener(`click`, () => {
-  // Le champ redevient vide
-searchInput.value = ``;
-  // La liste complete, comme au chargement
-  showMuseums(MUSEUMS);
-});
+    //event est repris et ne rafraichis pas la page
+    event.preventDefault();
+
+    showLIst(MUSEUMS)
+
 }
-//
+)
+
+
+// t2-boutton qui efface la recherche
+
+const clearButton = document.querySelector('#effacer');
+
+// Au clic efface ce qui est dans la recherche
+
+clearButton.addEventListener('click', () => {
+    // Le champs de recherche est vidé
+    field.value = "";
+    //Le message d'erreur est vidé
+    error.textContent = "";
+    // La liste complète
+    showLIst(MUSEUMS)
+})
