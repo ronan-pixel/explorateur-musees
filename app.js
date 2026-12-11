@@ -1,7 +1,6 @@
 // Project #1 — the display: it reads and writes the page. Checked in the browser, not by the tests.
 // The two import lines are already written: they bring the data and the functions of logic.js
 // (modules are explained in week 10). Open the page with Live Preview, never with a double click.
-import { museums } from './data/musees-bretagne.js';
 import { museumLabel } from './logic.js';
 import { searchmuseums } from './logic.js'
 console.log(searchmuseums)
@@ -102,10 +101,17 @@ clearButton.addEventListener('click', () => {
     showList(museums)
 })
 // async : cette fonction attend la réponse de l'API
+// Le paragraphe qui dit où en est le chargement
+const stateBox = document.querySelector('#etat');
 async function start() {
-  // await : on attend les musées, sans bloquer la page
+    // L'état chargement : le visiteur sait que ça arrive
+  stateBox.textContent = 'Chargement des musées...';
+        // await : on attend les musées, sans bloquer la page
   museums = await loadMuseums(buildMuseumsUrl());
+  // L'état succès : le message disparaît
+  stateBox.hidden = true;
   // La liste, avec les musées reçus
   showList(museums);
+  
 }
 start()
